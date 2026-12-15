@@ -1,4 +1,6 @@
-# React + TypeScript + Vite
+# DinoClass (디노클래스) 웹페이지
+
+**🚀 배포된 라이브 링크**: [https://dino-class.netlify.app/](https://dino-class.netlify.app/)
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

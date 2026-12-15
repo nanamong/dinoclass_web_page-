@@ -36,12 +36,29 @@ export function getCartItems(): CartItem[] {
 export async function getCartProducts(): Promise<(Product & { selectedOption?: { name: string; price: number } })[]> {
   const cart = loadCart()
   const products: (Product & { selectedOption?: { name: string; price: number } })[] = []
+  let hasMissing = false
+  
   for (const item of cart) {
-    const p = await getProductById(item.productId)
-    if (p) {
-      products.push({ ...p, selectedOption: item.selectedOption })
+    try {
+      const p = await getProductById(item.productId)
+      if (p) {
+        products.push({ ...p, selectedOption: item.selectedOption })
+      } else {
+        hasMissing = true
+      }
+    } catch (e) {
+      // If there's a network error, don't remove the item, but maybe log it
+      console.error('Error fetching product for cart', e)
     }
   }
+
+  // If some products no longer exist in the DB, remove them from local storage
+  if (hasMissing) {
+    const validIds = products.map(p => p.id)
+    const validCart = cart.filter(item => validIds.includes(item.productId))
+    saveCart(validCart)
+  }
+
   return products
 }
 
